@@ -1,0 +1,31 @@
+nome_bruto;nome_canonico;categoria
+PADARIA QUEIROZ;Padaria Queiroz;Alimentação
+PAD. QUEIROZ;Padaria Queiroz;Alimentação
+MERCADO QUEIROZ;Mercado Queiroz;Alimentação
+MER. QUEIROZ;Mercado Queiroz;Alimentação
+POSTO SANTA RITA;Posto Santa Rita;Combustível
+POS. SANTA RITA;Posto Santa Rita;Combustível
+PAPELARIA CENTRAL;Papelaria Central;Escritório
+PAP. CENTRAL;Papelaria Central;Escritório
+MERCADO BOM PREÇO;Mercado Bom Preço;Alimentação
+MER. BOM PREÇO;Mercado Bom Preço;Alimentação
+RESTAURANTE SABOR DA TERRA;Restaurante Sabor da Terra;Alimentação
+RES. SABOR DA TERRA;Restaurante Sabor da Terra;Alimentação
+FERRAGEM NORTE;Ferragem Norte;Manutenção
+FER. NORTE;Ferragem Norte;Manutenção
+FARMÁCIA VIDA;Farmácia Vida;Saúde
+FAR. VIDA;Farmácia Vida;Saúde
+GRÁFICA RÁPIDA;Gráfica Rápida;Escritório
+GRÁ. RÁPIDA;Gráfica Rápida;Escritório
+OFICINA AUTO CENTER;Oficina Auto Center;Manutenção
+OFI. AUTO CENTER;Oficina Auto Center;Manutenção
+TRANSPORTADORA RÁPIDO SUL;Transportadora Rápido Sul;Transporte
+TRA. RÁPIDO SUL;Transportadora Rápido Sul;Transporte
+HOTEL BEIRA RIO;Hotel Beira Rio;Viagens
+HOT. BEIRA RIO;Hotel Beira Rio;Viagens
+COMPANHIA AÉREA AZUL NORTE;Companhia Aérea Azul Norte;Viagens
+COM. AÉREA AZUL NORTE;Companhia Aérea Azul Norte;Viagens
+SOFTWARE OFFICE CLOUD;Software Office Cloud;Serviços
+SOF. OFFICE CLOUD;Software Office Cloud;Serviços
+CONTABILIDADE PRIME;Contabilidade Prime;Serviços
+CON. PRIME;Contabilidade Prime;Serviços

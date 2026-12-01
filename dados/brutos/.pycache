@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+envio/
+banco/*_notebook.db
+.ipynb_checkpoints/

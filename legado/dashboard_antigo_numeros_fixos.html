@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Consumo da loja no cartão</title>
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --line:#e3e9f3; --fg:#132238; --muted:#5f6f86;
+  --blue:#1d5fc4; --blue-soft:#a9c8f2; --blue-tint:#eef4fc; --ok:#17825a; --warn:#b86e00;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1826; --surface:#162236; --line:#26364f; --fg:#e7eef9; --muted:#97a7bf;
+    --blue:#6aa6f5; --blue-soft:#34598a; --blue-tint:#1b2b43; --ok:#4fc68c; --warn:#f0ad4e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1826; --surface:#162236; --line:#26364f; --fg:#e7eef9; --muted:#97a7bf;
+  --blue:#6aa6f5; --blue-soft:#34598a; --blue-tint:#1b2b43; --ok:#4fc68c; --warn:#f0ad4e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px;
+}
+.wrap{max-width:1100px;margin:0 auto}
+header{margin-bottom:20px}
+h1{font-size:22px;margin:0;text-wrap:balance}
+.meta{color:var(--muted);margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.kpi .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kpi .val{font-size:22px;font-weight:600;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12px;color:var(--muted)}
+.up{color:var(--ok)} .down{color:var(--warn)}
+.row1,.row2{display:grid;gap:16px;grid-template-columns:1fr;margin-bottom:16px}
+@media (min-width:900px){
+  .row1{grid-template-columns:1fr 1.3fr}
+  .row2{grid-template-columns:minmax(240px,.7fr) 1.3fr}
+}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card h2{font-size:15px;margin:0 0 2px}
+.hint{font-size:12px;color:var(--muted);margin-bottom:12px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg{width:100%;height:auto;display:block}
+.ax{font-size:11px;fill:var(--muted)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.name{min-width:0;overflow-wrap:anywhere}
+.amt{font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.bar{grid-column:1/-1;height:6px;background:var(--blue-tint);border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--blue);border-radius:999px}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--blue-tint);color:var(--warn);white-space:nowrap}
+.muted{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Consumo da loja no cartão corporativo</h1>
+    <div class="meta">Loja exemplo · Centro 121 · Novembro/2026</div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="row1">
+    <article class="card">
+      <h2>Valor do mês, 2026 x 2025</h2>
+      <div class="hint">Consumo mensal, de janeiro a novembro</div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>2026</span>
+        <span><i style="background:var(--blue-soft)"></i>2025</span>
+      </div>
+      <div id="bars"></div>
+    </article>
+
+    <article class="card">
+      <h2>Visão anual acumulada</h2>
+      <div class="hint">Total acumulado no ano, comparado ao ano anterior</div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>2026</span>
+        <span><i style="background:var(--blue-soft)"></i>2025</span>
+      </div>
+      <div id="cum"></div>
+    </article>
+  </div>
+
+  <div class="row2">
+    <article class="card">
+      <h2>Top 10 fornecedores</h2>
+      <div id="forn"></div>
+    </article>
+
+    <article class="card">
+      <h2>Comprovantes pendentes</h2>
+      <div class="hint" id="pend-hint"></div>
+      <div id="pend"></div>
+    </article>
+  </div>
+</div>
+
+<script>
+const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const y26 = [1850,2100,1720,2380,1990,2250,2410,2050,2280,2190,2340];
+const y25 = [1600,1750,1680,1900,1820,1930,2020,1880,1990,1910,2050,2100];
+const credit = 25000;
+const forn = [
+  ['Padaria Queiroz',4120],
+  ['Mercado Queiroz',3680],
+  ['Posto Santa Rita',3150],
+  ['Papelaria Central',2460],
+  ['Mercado Bom Preço',1890],
+  ['Restaurante Sabor da Terra',1610],
+  ['Ferragem Norte',1240],
+  ['Farmácia Vida',980],
+  ['Gráfica Rápida',860],
+  ['Oficina Auto Center',570]
+];
+const pend = [
+  ['08/11','Posto Santa Rita',280],['15/11','Papelaria Central',96.5],['22/11','Restaurante Sabor da Terra',142]
+];
+
+const fmtBRL = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtPct = v => (v>=0?'+':'') + v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1}) + '%';
+const sum = a => a.reduce((s,x)=>s+x,0);
+const cls = v => v>0 ? 'down' : 'up';
+
+const ytd26 = sum(y26);
+const ytd25 = sum(y25.slice(0,11));
+const mes26 = y26[10];
+const mes25 = y25[10];
+const saldo = credit - ytd26;
+const dYtd = (ytd26/ytd25-1)*100;
+const dMes = (mes26/mes25-1)*100;
+
+document.getElementById('kpis').innerHTML = [
+  {l:'Consumido no ano', v:fmtBRL(ytd26), s:`<span class="${cls(dYtd)}">${fmtPct(dYtd)}</span> vs jan–nov/2025`},
+  {l:'Valor do mês (nov)', v:fmtBRL(mes26), s:`<span class="${cls(dMes)}">${fmtPct(dMes)}</span> vs nov/2025 (${fmtBRL(mes25)})`},
+  {l:'Creditado no ano', v:fmtBRL(credit), s:'Recargas do período'},
+  {l:'Saldo disponível', v:fmtBRL(saldo), s:''}
+].map(k=>`<div class="kpi"><div class="lbl">${k.l}</div><div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
+
+function columnChart(a26, a25, max, step, title){
+  const W=640,H=280,pl=64,pr=12,pt=16,pb=30;
+  const n=a26.length;
+  const iw=W-pl-pr, ih=H-pt-pb, base=pt+ih;
+  const y=v=>pt+ih-(v/max)*ih;
+  const band=iw/n, bw=band*0.34;
+  let g='';
+  for(let t=0;t<=max;t+=step){
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>`;
+    g+=`<text x="${pl-8}" y="${y(t)+4}" text-anchor="end" class="ax">${t?(t/1000)+' mil':'0'}</text>`;
+  }
+  for(let i=0;i<n;i++){
+    const cx=pl+band*i+band/2;
+    g+=`<rect x="${cx-bw-2}" y="${y(a25[i])}" width="${bw}" height="${base-y(a25[i])}" rx="3" fill="var(--blue-soft)"/>`;
+    g+=`<rect x="${cx+2}" y="${y(a26[i])}" width="${bw}" height="${base-y(a26[i])}" rx="3" fill="var(--blue)"/>`;
+    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" class="ax">${months[i]}</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${g}</svg>`;
+}
+
+function cumulative(a){ return a.reduce((acc,v,i)=>{ acc.push((acc[i-1]||0)+v); return acc; },[]); }
+
+document.getElementById('bars').innerHTML =
+  columnChart(y26, y25.slice(0,12), 3000, 1000, 'Consumo mensal de 2026 comparado a 2025');
+
+document.getElementById('cum').innerHTML =
+  columnChart(cumulative(y26), cumulative(y25.slice(0,11)).concat([0]), 25000, 5000, 'Acumulado anual de 2026 comparado a 2025');
+
+const top10 = sum(forn.map(f=>f[1]));
+const resto = ytd26 - top10;
+document.getElementById('forn').innerHTML = forn.map(([n,v],i)=>{
+  const share = (v/ytd26*100).toLocaleString('pt-BR',{maximumFractionDigits:1});
+  const w = v/forn[0][1]*100;
+  return `<div class="row">
+    <div class="name">${i+1}. ${n} <span class="muted">· ${share}%</span></div>
+    <div class="amt">${fmtBRL(v)}</div>
+    <div class="bar"><span style="width:${w}%"></span></div>
+  </div>`;
+}).join('') + `<div class="row">
+    <div class="name muted">Demais fornecedores</div>
+    <div class="amt">${fmtBRL(resto)}</div>
+  </div>`;
+
+document.getElementById('pend-hint').textContent =
+  'Comprovantes não enviados em novembro. Enviados: 58 · Pendentes: 3';
+document.getElementById('pend').innerHTML = pend.map(([d,n,v])=>
+  `<div class="row">
+    <div class="name">${d} · ${n}</div>
+    <div class="amt">${fmtBRL(v)} <span class="pill">Pendente</span></div>
+  </div>`
+).join('');
+</script>
+</body>
+</html>
