@@ -55,7 +55,3 @@ As views podem ser lidas por Power BI, Excel ou outro painel. As principais são
 - `vw_cartao`: consumo e saldo por portador
 - `vw_fornecedor_loja` e `vw_categoria_loja`: quanto cada loja gasta com quem e em quê
 - `vw_pendencias`: compras de 2026 sem comprovante
-
-## Próximos passos
-- Trocar os CSV de `dados/brutos/` por uma exportação real da operadora, mantendo as colunas. O resto do fluxo não muda.
-- Enviar cada `loja_LJ0x.html` ao responsável da loja e o `panorama_geral.html` à gestão.
